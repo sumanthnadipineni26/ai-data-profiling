@@ -1,0 +1,197 @@
+{
+  "schema_hash": "09414d9ee0da62ce497316ae338549dfc8c77ad5f8793358d54b34e3f035866a",
+  "items": [
+    {
+      "id": "818d469e39632904",
+      "table": "Customers",
+      "category": "Completeness",
+      "columns": [
+        "Email"
+      ],
+      "question": "What percentage of rows in Customers have a NULL Email?",
+      "sql_query": "SELECT COUNT(*) AS total_rows,\n       SUM(CASE WHEN t.[Email] IS NULL THEN 1 ELSE 0 END) AS null_count,\n       CAST(100.0 * SUM(CASE WHEN t.[Email] IS NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(5,2)) AS null_pct\nFROM [Customers] AS t;",
+      "finding_explanation": "A high null_pct means Email is frequently missing, which may indicate incomplete data capture.",
+      "severity": "warning"
+    },
+    {
+      "id": "b9c3f31a1b706aab",
+      "table": "Customers",
+      "category": "Completeness",
+      "columns": [
+        "FullName"
+      ],
+      "question": "What percentage of rows in Customers have a NULL FullName?",
+      "sql_query": "SELECT COUNT(*) AS total_rows,\n       SUM(CASE WHEN t.[FullName] IS NULL THEN 1 ELSE 0 END) AS null_count,\n       CAST(100.0 * SUM(CASE WHEN t.[FullName] IS NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(5,2)) AS null_pct\nFROM [Customers] AS t;",
+      "finding_explanation": "A high null_pct means FullName is frequently missing, which may indicate incomplete data capture.",
+      "severity": "warning"
+    },
+    {
+      "id": "3de919ca96808216",
+      "table": "Customers",
+      "category": "Format",
+      "columns": [
+        "Email"
+      ],
+      "question": "Does Customers.Email contain malformed email values?",
+      "sql_query": "SELECT TOP 1000 t.[Email]\nFROM [Customers] AS t\nWHERE t.[Email] IS NOT NULL AND t.[Email] NOT LIKE '%_@_%._%';",
+      "finding_explanation": "Any returned rows have a Email value that doesn't match the expected email format.",
+      "severity": "warning"
+    },
+    {
+      "id": "9a62b1130c775b1c",
+      "table": "Customers",
+      "category": "Freshness",
+      "columns": [
+        "CreatedAt"
+      ],
+      "question": "Does Customers.CreatedAt contain future dates?",
+      "sql_query": "SELECT TOP 1000 t.[CreatedAt]\nFROM [Customers] AS t\nWHERE t.[CreatedAt] > CAST(GETDATE() AS DATE);",
+      "finding_explanation": "Any returned rows have a date in the future when the field is expected to represent a past or current event.",
+      "severity": "warning"
+    },
+    {
+      "id": "f7ea43c9b945bbd7",
+      "table": "OrderItems",
+      "category": "Referential Integrity",
+      "columns": [
+        "OrderID"
+      ],
+      "question": "Are there orphan rows in OrderItems where OrderID has no matching Orders.OrderID?",
+      "sql_query": "SELECT TOP 1000 c.[OrderID]\nFROM [OrderItems] AS c\nLEFT JOIN [Orders] AS p ON c.[OrderID] = p.[OrderID]\nWHERE c.[OrderID] IS NOT NULL AND p.[OrderID] IS NULL;",
+      "finding_explanation": "Any returned rows are orphans referencing a parent row that no longer exists.",
+      "severity": "critical"
+    },
+    {
+      "id": "a6cdcdee987b538c",
+      "table": "OrderItems",
+      "category": "Referential Integrity",
+      "columns": [
+        "ProductID"
+      ],
+      "question": "Are there orphan rows in OrderItems where ProductID has no matching Products.ProductID?",
+      "sql_query": "SELECT TOP 1000 c.[ProductID]\nFROM [OrderItems] AS c\nLEFT JOIN [Products] AS p ON c.[ProductID] = p.[ProductID]\nWHERE c.[ProductID] IS NOT NULL AND p.[ProductID] IS NULL;",
+      "finding_explanation": "Any returned rows are orphans referencing a parent row that no longer exists.",
+      "severity": "critical"
+    },
+    {
+      "id": "9610f289e0ed392a",
+      "table": "OrderItems",
+      "category": "Validity",
+      "columns": [
+        "UnitPrice"
+      ],
+      "question": "Does OrderItems.UnitPrice contain negative values that shouldn't occur?",
+      "sql_query": "SELECT TOP 1000 t.*\nFROM [OrderItems] AS t\nWHERE t.[UnitPrice] < 0;",
+      "finding_explanation": "Any returned rows have a negative value in a column that should logically be non-negative.",
+      "severity": "warning"
+    },
+    {
+      "id": "a5c358f7f65449f8",
+      "table": "Orders",
+      "category": "Completeness",
+      "columns": [
+        "ShipDate"
+      ],
+      "question": "What percentage of rows in Orders have a NULL ShipDate?",
+      "sql_query": "SELECT COUNT(*) AS total_rows,\n       SUM(CASE WHEN t.[ShipDate] IS NULL THEN 1 ELSE 0 END) AS null_count,\n       CAST(100.0 * SUM(CASE WHEN t.[ShipDate] IS NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(5,2)) AS null_pct\nFROM [Orders] AS t;",
+      "finding_explanation": "A high null_pct means ShipDate is frequently missing, which may indicate incomplete data capture.",
+      "severity": "warning"
+    },
+    {
+      "id": "0566311ed6cc6870",
+      "table": "Orders",
+      "category": "Referential Integrity",
+      "columns": [
+        "CustomerID"
+      ],
+      "question": "Are there orphan rows in Orders where CustomerID has no matching Customers.CustomerID?",
+      "sql_query": "SELECT TOP 1000 c.[CustomerID]\nFROM [Orders] AS c\nLEFT JOIN [Customers] AS p ON c.[CustomerID] = p.[CustomerID]\nWHERE c.[CustomerID] IS NOT NULL AND p.[CustomerID] IS NULL;",
+      "finding_explanation": "Any returned rows are orphans referencing a parent row that no longer exists.",
+      "severity": "critical"
+    },
+    {
+      "id": "36d933cc109e5125",
+      "table": "Orders",
+      "category": "Validity",
+      "columns": [
+        "TotalAmount"
+      ],
+      "question": "Does Orders.TotalAmount contain negative values that shouldn't occur?",
+      "sql_query": "SELECT TOP 1000 t.*\nFROM [Orders] AS t\nWHERE t.[TotalAmount] < 0;",
+      "finding_explanation": "Any returned rows have a negative value in a column that should logically be non-negative.",
+      "severity": "warning"
+    },
+    {
+      "id": "3d5b07770aecec95",
+      "table": "Orders",
+      "category": "Freshness",
+      "columns": [
+        "OrderDate"
+      ],
+      "question": "Does Orders.OrderDate contain future dates?",
+      "sql_query": "SELECT TOP 1000 t.[OrderDate]\nFROM [Orders] AS t\nWHERE t.[OrderDate] > CAST(GETDATE() AS DATE);",
+      "finding_explanation": "Any returned rows have a date in the future when the field is expected to represent a past or current event.",
+      "severity": "warning"
+    },
+    {
+      "id": "4d4a6f9a102ba35b",
+      "table": "Orders",
+      "category": "Freshness",
+      "columns": [
+        "ShipDate"
+      ],
+      "question": "Does Orders.ShipDate contain future dates?",
+      "sql_query": "SELECT TOP 1000 t.[ShipDate]\nFROM [Orders] AS t\nWHERE t.[ShipDate] > CAST(GETDATE() AS DATE);",
+      "finding_explanation": "Any returned rows have a date in the future when the field is expected to represent a past or current event.",
+      "severity": "warning"
+    },
+    {
+      "id": "dc4bb7d74eb81da4",
+      "table": "Orders",
+      "category": "Cardinality",
+      "columns": [
+        "Status"
+      ],
+      "question": "What distinct values appear in Orders.Status?",
+      "sql_query": "SELECT DISTINCT TOP 1000 t.[Status]\nFROM [Orders] AS t;",
+      "finding_explanation": "Unexpected categories may indicate data quality or classification issues.",
+      "severity": "info"
+    },
+    {
+      "id": "2adf7edcc039deea",
+      "table": "Products",
+      "category": "Completeness",
+      "columns": [
+        "Category"
+      ],
+      "question": "What percentage of rows in Products have a NULL Category?",
+      "sql_query": "SELECT COUNT(*) AS total_rows,\n       SUM(CASE WHEN t.[Category] IS NULL THEN 1 ELSE 0 END) AS null_count,\n       CAST(100.0 * SUM(CASE WHEN t.[Category] IS NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(5,2)) AS null_pct\nFROM [Products] AS t;",
+      "finding_explanation": "A high null_pct means Category is frequently missing, which may indicate incomplete data capture.",
+      "severity": "warning"
+    },
+    {
+      "id": "e7eac974db0ff6ec",
+      "table": "Products",
+      "category": "Validity",
+      "columns": [
+        "Price"
+      ],
+      "question": "Does Products.Price contain negative values that shouldn't occur?",
+      "sql_query": "SELECT TOP 1000 t.*\nFROM [Products] AS t\nWHERE t.[Price] < 0;",
+      "finding_explanation": "Any returned rows have a negative value in a column that should logically be non-negative.",
+      "severity": "warning"
+    },
+    {
+      "id": "a7566c3a189f7500",
+      "table": "Products",
+      "category": "Cardinality",
+      "columns": [
+        "Category"
+      ],
+      "question": "What distinct values appear in Products.Category?",
+      "sql_query": "SELECT DISTINCT TOP 1000 t.[Category]\nFROM [Products] AS t;",
+      "finding_explanation": "Unexpected categories may indicate data quality or classification issues.",
+      "severity": "info"
+    }
+  ]
+}
